@@ -20,6 +20,7 @@
                         "            - 'https://www.youtube.com'",
                         "            - 'https://vimeo.com'",
                         "            - 'https://open.spotify.com'",
+                        "            - 'https://soundcloud.com'",
                         "",
                         "    media_type:",
                         "        defaults:",
@@ -219,7 +220,7 @@
                     "executable": false
                 }
             },
-            "ref": "e83d24237bc1b36843578fc061e7c719285ddebf"
+            "ref": "707915cc643f5b2fc5ab46b1618fc1064b6508bd"
         }
     }
 }

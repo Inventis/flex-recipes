@@ -53,6 +53,7 @@
                         "                - https://*.vimeocdn.com",
                         "                - https://vimeo.com",
                         "                - https://*.spotify.com",
+                        "                - https://w.soundcloud.com",
                         "                #- https://*.google.be",
                         "                #- https://*.google.nl",
                         "                #- https://*.google.fr",
@@ -101,7 +102,7 @@
                     "executable": false
                 }
             },
-            "ref": "4bbfce18e315490c12e9165fe5307deda10ffbee"
+            "ref": "32745fc08af66026212cc1330d4d30e7e74a8dcb"
         }
     }
 }
