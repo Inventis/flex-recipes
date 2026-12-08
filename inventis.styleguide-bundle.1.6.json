@@ -32,7 +32,6 @@
                         "        - '@styleguide/components/form/form_theme.html.twig'",
                         "",
                         "inventis_styleguide:",
-                        "    web_manifest: false",
                         "    paths:",
                         "        - { path: '%kernel.project_dir%/assets/website', namespace: 'styleguide' }",
                         "    sections:",
@@ -515,7 +514,7 @@
                     "executable": false
                 }
             },
-            "ref": "4d98da107cb3cfc255bae5c23e6e1e036fbbc355"
+            "ref": "8d4f9a89146c519d545cadb024211267966fdfc7"
         }
     }
 }
