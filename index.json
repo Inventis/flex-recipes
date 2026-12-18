@@ -286,7 +286,8 @@
         "inventis/webadmin-bundle": [
             "0.1",
             "0.30",
-            "1.0"
+            "1.0",
+            "1.8"
         ],
         "nelmio/security-bundle": [
             "2.4",

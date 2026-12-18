@@ -1,0 +1,158 @@
+{
+    "manifests": {
+        "inventis/webadmin-bundle": {
+            "manifest": {
+                "bundles": {
+                    "Inventis\\Bundle\\WebadminBundle\\InventisWebadminBundle": [
+                        "all"
+                    ]
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/",
+                    "fixtures/": "fixtures/"
+                },
+                "post-install-output": [
+                    "  * <fg=blue>Two-factor authentication</> is enabled on the webadmin firewall:",
+                    "    1. Run <comment>composer require symfony/rate-limiter</comment> (needed for <comment>login_throttling</comment>)",
+                    "    2. Remove <comment>config/routes/scheb_2fa.yaml</comment> if the scheb/2fa-bundle recipe created it",
+                    "    3. Generate and run a migration for the new 2FA columns of the <comment>users</comment> table"
+                ]
+            },
+            "files": {
+                "config/packages/inventis_webadminbundle.yaml": {
+                    "contents": [
+                        "security:",
+                        "    # https://symfony.com/doc/current/security/authenticator_manager.html",
+                        "    enable_authenticator_manager: true",
+                        "    # https://symfony.com/doc/current/security.html#c-hashing-passwords",
+                        "    password_hashers:",
+                        "        Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface: 'auto'",
+                        "    # https://symfony.com/doc/current/security.html#where-do-users-come-from-user-providers",
+                        "    providers:",
+                        "        in_memory: { memory: ~ }",
+                        "        db_user_provider:",
+                        "            entity:",
+                        "                class: Inventis\\Bundle\\WebadminBundle\\Entity\\User",
+                        "    firewalls:",
+                        "        image_resolver:",
+                        "            pattern: ^/media/cache/resolve",
+                        "            security: false",
+                        "        dev:",
+                        "            pattern: ^/(_(profiler|wdt)|css|images|js)/",
+                        "            security: false",
+                        "        webadmin:",
+                        "            pattern: '^(/[a-z]{2}((_|-)[A-Za-z]{2})?)?/webadmin'",
+                        "            provider: db_user_provider",
+                        "            user_checker: inventis.webadmin.security.user_checker",
+                        "            context: webadmin",
+                        "            # This is the default WebAdmin login form.",
+                        "            form_login:",
+                        "                login_path: inventis_webadmin_login",
+                        "                check_path: inventis_webadmin_login_check",
+                        "                enable_csrf: true",
+                        "                csrf_token_id: webadmin_login",
+                        "                default_target_path: 'inventis_webadmin'",
+                        "                use_referer: true",
+                        "            remember_me:",
+                        "                secret: '%env(APP_SECRET)%'",
+                        "                lifetime: 86400 # 1 Day",
+                        "                path: /",
+                        "                domain: ~",
+                        "                name: webadminLoginRememberMe",
+                        "            logout:",
+                        "                path: inventis_webadmin_logout",
+                        "                target: inventis_webadmin",
+                        "            # Two-factor authentication (scheb/2fa-bundle), the 2FA block shows up on the \"My account\" page",
+                        "            two_factor:",
+                        "                auth_form_path: inventis_webadmin_2fa_login",
+                        "                check_path: inventis_webadmin_2fa_login_check",
+                        "                default_target_path: 'inventis_webadmin_dashboard'",
+                        "                enable_csrf: true",
+                        "            # Throttles the login form and the 2FA code form (per username and IP), requires symfony/rate-limiter",
+                        "            login_throttling:",
+                        "                max_attempts: 5",
+                        "                interval: '15 minutes'",
+                        "        main:",
+                        "            # main firewall required for webadmin preview mode",
+                        "            lazy: true",
+                        "            provider: db_user_provider",
+                        "            user_checker: inventis.webadmin.security.user_checker",
+                        "            context: webadmin",
+                        "            form_login:",
+                        "                login_path: inventis_webadmin_login",
+                        "                check_path: inventis_webadmin_login_check",
+                        "                enable_csrf: true",
+                        "                csrf_token_id: webadmin_login",
+                        "                default_target_path: inventis_webadmin",
+                        "            remember_me:",
+                        "                secret: '%env(APP_SECRET)%'",
+                        "                lifetime: 86400 # 1 Day",
+                        "                path: /",
+                        "                domain: ~",
+                        "                name: webadminLoginRememberMe",
+                        "",
+                        "            # activate different ways to authenticate",
+                        "            # https://symfony.com/doc/current/security.html#firewalls-authentication",
+                        "",
+                        "            # https://symfony.com/doc/current/security/impersonating_user.html",
+                        "            # switch_user: true",
+                        "",
+                        "    # Easy way to control access for large sections of your site",
+                        "    # Note: Only the *first* access control that matches will be used",
+                        "    access_control:",
+                        "        - { path: '^(/[a-z]{2}((_|-)[A-Za-z]{2})?)?/webadmin(/login|/sso)', roles: [ ] }",
+                        "        # Only allow the 2FA form while two-factor authentication is in progress",
+                        "        - { path: '^(/[a-z]{2}((_|-)[A-Za-z]{2})?)?/webadmin/2fa$', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }",
+                        "        - { path: '^(/[a-z]{2}((_|-)[A-Za-z]{2})?)?/webadmin', roles: ROLE_ACCESS_WEBADMIN }",
+                        ""
+                    ],
+                    "executable": false
+                },
+                "config/packages/session.yaml": {
+                    "contents": [
+                        "framework:",
+                        "    session:",
+                        "        handler_id: null",
+                        "        gc_probability: 0",
+                        ""
+                    ],
+                    "executable": false
+                },
+                "config/routes/inventis_webadminbundle.yaml": {
+                    "contents": [
+                        "inventis_webadminbundle_routing:",
+                        "    resource: \"@InventisWebadminBundle/Resources/config/routing.yml\"",
+                        ""
+                    ],
+                    "executable": false
+                },
+                "fixtures/webadmin_roles.yml": {
+                    "contents": [
+                        "Inventis\\Bundle\\WebadminBundle\\Entity\\UserGroup:",
+                        "    userGroup_superadmin:",
+                        "        key: SUPERADMIN",
+                        "        name: Superadmin",
+                        "        roles:",
+                        "            - '@role_superadmin'",
+                        "            - '@role_access_webadmin'",
+                        "            - '@role_can_view_unpublished'",
+                        "",
+                        "Inventis\\Bundle\\WebadminBundle\\Entity\\Role:",
+                        "    # NOTE: The \"ROLE_\" prefix for the key is important for Symfony's voters, roles without it are ignored silently.",
+                        "    role_superadmin:",
+                        "        key: ROLE_SUPERADMIN",
+                        "",
+                        "    role_access_webadmin:",
+                        "        key: ROLE_ACCESS_WEBADMIN",
+                        "",
+                        "    role_can_view_unpublished:",
+                        "        key: ROLE_CAN_VIEW_NON_PUBLISHED",
+                        ""
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "e60fc015f7103a474d2c105cfd125016753e30ed"
+        }
+    }
+}
